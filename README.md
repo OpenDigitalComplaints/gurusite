@@ -7,12 +7,15 @@ A plain HTML/CSS site with no build step. Edit the files directly and push them 
 |---|---|
 | `index.html` | Home (the two heritage photos and upcoming events) |
 | `history.html` | Family history (placeholder sections) |
-| `directory.html` | Family directory (shows `docs/directory.pdf`) |
+| `directory.html` | Family directory (passcode-protected table, `docs/directory.enc.txt`) |
 | `gallery.html` | Photo gallery (placeholder tiles) |
 
 ## Updating
 - **Text:** open the `.html` file and look for the `<!-- EDIT -->` comments.
-- **Directory:** replace `docs/directory.pdf` with the new PDF, keeping the **same file name**.
+- **Directory (passcode-protected):** the directory is shown as a searchable table, stored encrypted in
+  `docs/directory.enc.txt` and decrypted in the browser only with the passcode. To update it or change the
+  passcode: download the Google Sheet as CSV, run `python3 encrypt_directory.py directory.csv "passcode"`,
+  and replace `docs/directory.enc.txt` on GitHub. **Never upload the CSV or a PDF** — the repository is public.
 - **Gallery:** put photos in `images/gallery/`, then in `gallery.html` replace a tile
   `<div class="tile">…</div>` with
   `<a href="images/gallery/photo1.jpg"><img src="images/gallery/photo1.jpg" alt="Description"></a>`.
