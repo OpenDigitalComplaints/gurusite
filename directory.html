@@ -26,13 +26,98 @@
     <h1>පවුල් නාමාවලිය</h1>
     <p class="sub">Family directory</p>
 
-    <p>නවතම නාමාවලිය පහතින් බලන්න හෝ බාගත කරන්න. · View or download the latest directory below.</p>
-    <p><a class="button" href="docs/directory.pdf" download>PDF බාගත කරන්න · Download PDF</a></p>
+    <!-- The directory is stored encrypted in docs/directory.enc.txt and is only
+         decrypted in the visitor's browser with the passcode. To update it,
+         see README.md (encrypt_directory.py). -->
+    <form id="unlock" class="placeholder">
+      <p style="margin-top:0">මෙම නාමාවලිය පවුලේ සාමාජිකයින් සඳහා පමණි. මුරපදය ඇතුළත් කරන්න.<br>
+      This directory is for family members only. Enter the passcode.</p>
+      <input id="pass" type="password" autocomplete="off" required
+             style="padding:.5rem;font-size:1rem;width:min(320px,100%);border:1px solid var(--line);border-radius:4px">
+      <button class="button" type="submit" style="background:#fff;cursor:pointer">විවෘත කරන්න · Open</button>
+      <p id="msg" style="color:#a33;margin-bottom:0"></p>
+    </form>
 
-    <!-- To update: replace docs/directory.pdf with a new file of the SAME name -->
-    <object class="pdf-frame" data="docs/directory.pdf" type="application/pdf">
-      <p class="placeholder">ඔබගේ බ්‍රවුසරයේ PDF පෙන්විය නොහැක. <a href="docs/directory.pdf">මෙතැනින් විවෘත කරන්න</a>. · Your browser can't show the PDF here — <a href="docs/directory.pdf">open it directly</a>.</p>
-    </object>
+    <div id="viewer" hidden>
+      <p>
+        <input id="filter" type="search" placeholder="සොයන්න · Search name, nickname, town or number"
+               style="padding:.5rem;font-size:1rem;width:min(420px,100%);border:1px solid var(--line);border-radius:4px">
+        <button class="button" type="button" onclick="window.print()" style="background:#fff;cursor:pointer">මුද්‍රණය · Print</button>
+      </p>
+      <p class="sub" id="count"></p>
+      <div style="overflow-x:auto">
+        <table class="dir">
+          <thead><tr>
+            <th>නම · Name</th><th>අන්වර්ථ නම · Nickname</th><th>ලිපිනය · Address</th>
+            <th>ජංගම · Mobile</th><th>ස්ථාවර · Land</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <style>
+      table.dir { width: 100%; border-collapse: collapse; background: #fff; font-family: system-ui, sans-serif; font-size: .92rem; }
+      table.dir th, table.dir td { border: 1px solid var(--line); padding: .45rem .6rem; text-align: left; vertical-align: top; }
+      table.dir th { background: #f1ece4; font-weight: 600; white-space: nowrap; }
+      table.dir td.nick { font-family: "Noto Serif Sinhala", serif; }
+      table.dir td.tel { white-space: nowrap; }
+      table.dir td.tel a { text-decoration: none; }
+      table.dir tr.gap td { border-left: 0; border-right: 0; height: .9rem; padding: 0; background: var(--paper); }
+      @media print {
+        header nav, #filter, .button, #count, footer { display: none !important; }
+        body { background: #fff; }
+      }
+    </style>
+
+    <script>
+    (function () {
+      var groups = [];
+      function esc(t) { return String(t).replace(/[&<>"']/g, function (c) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+      function tel(n) { return n ? '<a href="tel:' + n.replace(/[^0-9+]/g, '') + '">' + esc(n) + '</a>' : ''; }
+      function render(q) {
+        q = (q || '').toLowerCase().trim();
+        var html = '', shown = 0;
+        groups.forEach(function (g, i) {
+          var part = '';
+          g.forEach(function (r) {
+            if (q && r.join(' ').toLowerCase().replace(/\s+/g, ' ').indexOf(q) < 0 &&
+                r.join('').replace(/\s/g, '').indexOf(q.replace(/\s/g, '')) < 0) return;
+            shown++;
+            part += '<tr><td>' + esc(r[0]) + '</td><td class="nick">' + esc(r[1]) + '</td><td>' + esc(r[2]) +
+                    '</td><td class="tel">' + tel(r[3]) + '</td><td class="tel">' + tel(r[4]) + '</td></tr>';
+          });
+          if (part) html += (html ? '<tr class="gap"><td colspan="5"></td></tr>' : '') + part;
+        });
+        document.getElementById('rows').innerHTML = html ||
+          '<tr><td colspan="5">ප්‍රතිඵල නැත · No matches</td></tr>';
+        document.getElementById('count').textContent = shown + ' සාමාජිකයින් · members';
+      }
+      document.getElementById('filter').addEventListener('input', function () { render(this.value); });
+      document.getElementById('unlock').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var msg = document.getElementById('msg');
+        msg.textContent = '...';
+        try {
+          var b64 = (await (await fetch('docs/directory.enc.txt', {cache: 'no-store'})).text()).trim();
+          var buf = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
+          var base = await crypto.subtle.importKey('raw',
+            new TextEncoder().encode(document.getElementById('pass').value), 'PBKDF2', false, ['deriveKey']);
+          var key = await crypto.subtle.deriveKey(
+            {name: 'PBKDF2', salt: buf.slice(0, 16), iterations: 600000, hash: 'SHA-256'},
+            base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+          var plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: buf.slice(16, 28)}, key, buf.slice(28));
+          groups = JSON.parse(new TextDecoder().decode(plain)).groups;
+          document.getElementById('unlock').hidden = true;
+          document.getElementById('viewer').hidden = false;
+          render('');
+        } catch (err) {
+          msg.textContent = 'මුරපදය වැරදියි. · Incorrect passcode.';
+        }
+      });
+    })();
+    </script>
   </div>
 </main>
 <footer>
