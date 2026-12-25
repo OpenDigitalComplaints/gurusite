@@ -24,20 +24,33 @@
 <main>
   <div class="wrap">
     <h1>ඡායාරූප එකතුව</h1>
-    <p class="sub">Photo gallery — coming soon</p>
+    <p class="sub">Photo gallery</p>
 
-    <p>පවුලේ ඡායාරූප ඉක්මනින් එක් කෙරේ. · Family photos will be added here.</p>
+    <!-- Photos are stored in Vercel Blob (store: palliyaguru-family-blob).
+         To add an event: upload the photos in Vercel > Storage > palliyaguru-family-blob,
+         copy each file's URL, and add a new <section class="event"> like the one below. -->
 
-    <!-- To add a photo: put it in images/gallery/ and replace a tile with:
-         <a href="images/gallery/photo1.jpg"><img src="images/gallery/photo1.jpg" alt="Description"></a> -->
-    <div class="gallery">
-      <div class="tile">ඡායාරූපය 1 · Photo 1</div>
-      <div class="tile">ඡායාරූපය 2 · Photo 2</div>
-      <div class="tile">ඡායාරූපය 3 · Photo 3</div>
-      <div class="tile">ඡායාරූපය 4 · Photo 4</div>
-      <div class="tile">ඡායාරූපය 5 · Photo 5</div>
-      <div class="tile">ඡායාරූපය 6 · Photo 6</div>
-    </div>
+    <section class="event">
+      <h2>පල්ලියගුරු පවුලේ ප්‍රථම එකමුතුව · Inaugural family get-together</h2>
+      <p class="sub">2026 දෙසැම්බර් 23 · 23 December 2026 · Diyadahara Hotel</p>
+
+      <a href="https://bzua338z5cfa7mez.public.blob.vercel-storage.com/get-together-2026-12-23-01.jpg" class="lead"><img src="https://bzua338z5cfa7mez.public.blob.vercel-storage.com/get-together-2026-12-23-01.jpg" width="1280" height="720" alt="Group photo of the Palliyaguru family at the inaugural get-together"></a>
+
+      <div class="photo-grid">
+        <a href="https://bzua338z5cfa7mez.public.blob.vercel-storage.com/get-together-2026-12-23-02.jpg"><img src="https://bzua338z5cfa7mez.public.blob.vercel-storage.com/get-together-2026-12-23-02.jpg" width="1280" height="960" loading="lazy" alt="Family elders seated together at the get-together"></a>
+        <a href="https://bzua338z5cfa7mez.public.blob.vercel-storage.com/get-together-2026-12-23-03.jpg"><img src="https://bzua338z5cfa7mez.public.blob.vercel-storage.com/get-together-2026-12-23-03.jpg" width="1200" height="1600" loading="lazy" alt="A gift being presented at the get-together"></a>
+        <a href="https://bzua338z5cfa7mez.public.blob.vercel-storage.com/get-together-2026-12-23-04.jpg"><img src="https://bzua338z5cfa7mez.public.blob.vercel-storage.com/get-together-2026-12-23-04.jpg" width="960" height="1280" loading="lazy" alt="A gift being presented at the get-together"></a>
+        <a href="https://bzua338z5cfa7mez.public.blob.vercel-storage.com/get-together-2026-12-23-05.jpg"><img src="https://bzua338z5cfa7mez.public.blob.vercel-storage.com/get-together-2026-12-23-05.jpg" width="960" height="1280" loading="lazy" alt="A memento being presented at the get-together"></a>
+      </div>
+    </section>
+
+    <style>
+      .event { margin-bottom: 3rem; }
+      .event .lead img { width: 100%; height: auto; display: block; border: 1px solid var(--line); background: #fff; padding: 6px; margin: 1rem 0; }
+      .photo-grid { columns: 2 260px; column-gap: 1rem; }
+      .photo-grid a { display: block; break-inside: avoid; margin-bottom: 1rem; }
+      .photo-grid img { width: 100%; height: auto; display: block; border: 1px solid var(--line); background: #fff; padding: 6px; }
+    </style>
   </div>
 </main>
 <footer>
