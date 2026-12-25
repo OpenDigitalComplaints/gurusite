@@ -72,6 +72,9 @@ figcaption { font-size: .9rem; color: var(--muted); margin-top: .4rem; }
 
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; font-family: system-ui, sans-serif; }
 footer .wrap { padding: 1.25rem; }
+.footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; }
+.social { display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; color: var(--muted); }
+.social:hover { color: var(--accent); }
 
 @media (max-width: 680px) {
   .photos { grid-template-columns: 1fr; }
